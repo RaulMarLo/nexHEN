@@ -64,13 +64,14 @@ along with this program; see the file COPYING. If not, see
 #define SHELLUI_NUMBER_CHEAT_SOURCE 8u
 #define SHELLUI_NUMBER_PATCH_SOURCE 9u
 #ifdef __PROSPERO__
-#define SHELLUI_NUMBER_COUNT 11u
+#define SHELLUI_NUMBER_COUNT 12u
 #else
 #define SHELLUI_NUMBER_COUNT 10u
 #endif
 #define SHELLUI_CHEAT_SOURCES 4u
 #define SHELLUI_PATCH_SOURCES 3u
 #define SHELLUI_GPU_BOOST_CHOICES 8u
+#define SHELLUI_VRR_CHOICES 3u
 
 #define SHELLUI_ROW_CHEATS "id_dl_cheats"
 #define SHELLUI_ROW_ALL_CHEATS "id_dl_all_cheats"
@@ -244,6 +245,7 @@ inline constexpr ShellUINumber shellui_numbers[] = {
 #ifdef __PROSPERO__
     {"clocks.gpu_boost", "id_config_clocks_gpu_boost",
      SHELLUI_GPU_BOOST_CHOICES - 1},
+    {"video.vrr", "id_config_video_vrr", SHELLUI_VRR_CHOICES - 1},
 #endif
 };
 

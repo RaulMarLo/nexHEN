@@ -34,6 +34,8 @@ extern "C" const uint8_t hfr_flag_stub[], hfr_flag_info[], hfr_flag_call[],
     pro_flag_next[], pro_flag_field[], hfr_flag_stub_end[];
 extern "C" const uint8_t uhd_stub[], uhd_open[], uhd_allow[], qhd_stub[],
     qhd_allow[], qhd_update[], qhd_register[], uhd_stub_end[];
+extern "C" const uint8_t vrr_stub[], vrr_stub_regbuf[], vrr_stub_flip[],
+    vrr_stub_gnm_flip[], vrr_stub_workload_flip[], vrr_stub_end[];
 
 asm(R"(
   .pushsection .rodata
@@ -304,6 +306,130 @@ uhd_stub_end:
   .popsection
 )");
 
+asm(R"(
+  .pushsection .rodata
+  .intel_syntax noprefix
+  .p2align 4
+  .globl vrr_stub
+  .hidden vrr_stub
+  .globl vrr_stub_regbuf
+  .hidden vrr_stub_regbuf
+  .globl vrr_stub_flip
+  .hidden vrr_stub_flip
+  .globl vrr_stub_gnm_flip
+  .hidden vrr_stub_gnm_flip
+  .globl vrr_stub_workload_flip
+  .hidden vrr_stub_workload_flip
+  .globl vrr_stub_end
+  .hidden vrr_stub_end
+vrr_stub:
+.Lvrr:
+  push rbx
+  call qword ptr [rip + .Lvrr + 0x4000]
+  mov ebx, eax
+  test eax, eax
+  jle 1f
+  mov edi, eax
+  call .Lvrr_set
+1:
+  mov eax, ebx
+  pop rbx
+  ret
+vrr_stub_regbuf:
+  push rdi
+  push rsi
+  push rdx
+  push rcx
+  push r8
+  call .Lvrr_set
+  pop r8
+  pop rcx
+  pop rdx
+  pop rsi
+  pop rdi
+  jmp qword ptr [rip + .Lvrr + 0x4008]
+.Lvrr_set:
+  push rbx
+  mov ebx, edi
+  mov byte ptr [rip + .Lvrr + 0x4049], 1
+  mov esi, 15
+  xor edx, edx
+  xor ecx, ecx
+  xor r8d, r8d
+  call qword ptr [rip + .Lvrr + 0x4010]
+  mov dword ptr [rip + .Lvrr + 0x404c], eax
+  test eax, eax
+  jle 1f
+  mov edi, ebx
+  mov esi, 15
+  xor edx, edx
+  xor ecx, ecx
+  xor r8d, r8d
+  call qword ptr [rip + .Lvrr + 0x4018]
+  mov dword ptr [rip + .Lvrr + 0x4050], eax
+1:
+  mov edi, ebx
+  call qword ptr [rip + .Lvrr + 0x4020]
+  cmp eax, 0x8029001c
+  jne 2f
+  mov edi, ebx
+  xor esi, esi
+  xor edx, edx
+  call qword ptr [rip + .Lvrr + 0x4028]
+  mov dword ptr [rip + .Lvrr + 0x4058], eax
+  cmp eax, 0x8029001c
+  je 3f
+  mov edi, ebx
+  call qword ptr [rip + .Lvrr + 0x4020]
+2:
+  mov dword ptr [rip + .Lvrr + 0x4054], eax
+  test eax, eax
+  sete al
+  jmp 4f
+3:
+  mov dword ptr [rip + .Lvrr + 0x4054], eax
+  mov al, 1
+4:
+  mov byte ptr [rip + .Lvrr + 0x404b], al
+  mov byte ptr [rip + .Lvrr + 0x4048], 1
+  pop rbx
+  ret
+vrr_stub_flip:
+  cmp edx, 1
+  jne 1f
+  call .Lvrr_ready
+  jne 1f
+  mov edx, 2
+1:
+  jmp qword ptr [rip + .Lvrr + 0x4030]
+vrr_stub_gnm_flip:
+  cmp dword ptr [rsp + 16], 1
+  jne 1f
+  call .Lvrr_ready
+  jne 1f
+  mov dword ptr [rsp + 16], 2
+1:
+  jmp qword ptr [rip + .Lvrr + 0x4038]
+vrr_stub_workload_flip:
+  cmp dword ptr [rsp + 24], 1
+  jne 1f
+  call .Lvrr_ready
+  jne 1f
+  mov dword ptr [rsp + 24], 2
+1:
+  jmp qword ptr [rip + .Lvrr + 0x4040]
+.Lvrr_ready:
+  cmp byte ptr [rip + .Lvrr + 0x404b], 1
+  jne 1f
+  lock inc dword ptr [rip + .Lvrr + 0x405c]
+  cmp eax, eax
+1:
+  ret
+vrr_stub_end:
+  .att_syntax prefix
+  .popsection
+)");
+
 namespace {
 
 constexpr size_t kHfrPage = 0x4000;
@@ -351,6 +477,33 @@ struct hfr_watch {
 };
 
 constexpr uint8_t kHfrOn = 1;
+
+constexpr int kVrrOpenCalls = 6;
+constexpr int kVrrFlipCalls = 3;
+constexpr useconds_t kVrrFlipWaitUs = 20000000;
+
+struct vrr_data {
+  uint64_t functions[kVrrOpenCalls + kVrrFlipCalls];
+  uint8_t done;
+  uint8_t attempted;
+  uint8_t reserved;
+  uint8_t variable;
+  int32_t supported;
+  int32_t configured;
+  int32_t unpegged;
+  int32_t pegged;
+  uint32_t flips;
+};
+
+static_assert(offsetof(vrr_data, done) == 0x48 &&
+                  offsetof(vrr_data, attempted) == 0x49 &&
+                  offsetof(vrr_data, variable) == 0x4b &&
+                  offsetof(vrr_data, supported) == 0x4c &&
+                  offsetof(vrr_data, configured) == 0x50 &&
+                  offsetof(vrr_data, unpegged) == 0x54 &&
+                  offsetof(vrr_data, pegged) == 0x58 &&
+                  offsetof(vrr_data, flips) == 0x5c,
+              "offsets used by the stub");
 
 std::atomic<bool> display_has_120hz{false}, display_notified{false};
 
@@ -1024,15 +1177,22 @@ bool set_flag_hook(const launch_flags &wanted) {
 
 }
 
+static bool wants_vrr(const std::string &tid) {
+  return tid.starts_with("CUSA") && config_integer("video.vrr") > 0;
+}
+
 bool wants_120hz(const std::string &tid) {
-  return (tid.starts_with("CUSA") || tid.starts_with("PPSA")) &&
-         config_enabled("video.120hz");
+  return wants_vrr(tid) ||
+         ((tid.starts_with("CUSA") || tid.starts_with("PPSA")) &&
+          config_enabled("video.120hz"));
 }
 
 void update_launch_flags() {
   static launch_flags applied, tried;
   static int failures = 0;
-  launch_flags wanted{config_enabled("video.120hz"), pro_mode_titles()};
+  launch_flags wanted{config_enabled("video.120hz") ||
+                          config_integer("video.vrr") > 0,
+                      pro_mode_titles()};
 
   const size_t games = wanted.pro.size();
 
@@ -1160,11 +1320,224 @@ void allow_4k_output(const process_info &game) {
           tid, moved[0], slots[0].size(), moved[1], slots[1].size());
 }
 
+namespace {
+
+struct vrr_watch {
+  pid_t pid;
+  uintptr_t data;
+  std::string tid;
+  bool immediate;
+};
+
+void *watch_vrr(void *arg) {
+  std::unique_ptr<vrr_watch> watch(static_cast<vrr_watch *>(arg));
+  const char *tid = watch->tid.c_str();
+  vrr_data data{};
+
+  for (int step = 0; step < kHfrWatchSteps && !data.done; ++step) {
+    usleep(kHfrWatchUs);
+
+    if (kernel_proc_copyout(watch->pid, watch->data, &data, sizeof(data)))
+      return nullptr;
+  }
+
+  if (!data.done) {
+    hen_log(WARN, "[VRR] %s: %s", tid,
+            data.attempted ? "the display calls did not return"
+                           : "the game did not open video output");
+    return nullptr;
+  }
+
+  const bool fast = data.supported > 0 && !data.configured;
+
+  hen_log(data.variable ? INFO : WARN,
+          "[VRR] %s: 120Hz supported %d, configured %#x, unpeg %#x, peg %#x: "
+          "%s",
+          tid, data.supported, (unsigned)data.configured,
+          (unsigned)data.unpegged, (unsigned)data.pegged,
+          data.variable ? "the console released the refresh rate"
+                        : "the console refused");
+
+  if (!data.variable)
+    notify("The console refused VRR for %s", tid);
+  else
+    notify("VRR requested for %s at %s", tid, fast ? "120Hz" : "60Hz");
+
+  if (!data.variable || !watch->immediate)
+    return nullptr;
+
+  usleep(kVrrFlipWaitUs);
+
+  if (!kernel_proc_copyout(watch->pid, watch->data, &data, sizeof(data)))
+    hen_log(data.flips ? INFO : WARN, "[VRR] %s: %u immediate flip(s) so far",
+            tid, data.flips);
+
+  return nullptr;
+}
+
+size_t hook_flips(const process_info &game, uintptr_t code, vrr_data &data) {
+  static const struct {
+    const char *name;
+    const uint8_t *entry;
+    const char *modules[2];
+  } flips[kVrrFlipCalls] = {
+      {"sceVideoOutSubmitFlip", vrr_stub_flip, {"libSceVideoOut.sprx", nullptr}},
+      {"sceGnmSubmitAndFlipCommandBuffers",
+       vrr_stub_gnm_flip,
+       {"libSceGnmDriver.sprx", "libSceGnmDriverForNeoMode.sprx"}},
+      {"sceGnmSubmitAndFlipCommandBuffersForWorkload",
+       vrr_stub_workload_flip,
+       {"libSceGnmDriver.sprx", "libSceGnmDriverForNeoMode.sprx"}}};
+  const pid_t pid = game.process_id;
+  std::vector<std::pair<uintptr_t, uint64_t>> writes;
+
+  for (int i = 0; i < kVrrFlipCalls; ++i) {
+    std::vector<uintptr_t> slots[2];
+    uint64_t &function = data.functions[kVrrOpenCalls + i];
+
+    import_slots(pid, UINT32_MAX, {flips[i].name, flips[i].name}, slots);
+
+    if (slots[0].empty())
+      continue;
+
+    uint64_t current = 0;
+    kernel_proc_copyout(pid, slots[0][0], &current, sizeof(current));
+
+    for (const char *module : flips[i].modules) {
+      uint32_t handle = 0;
+
+      if (!module || kernel_dynlib_handle(pid, module, &handle))
+        continue;
+
+      const uint64_t found = kernel_dynlib_dlsym(pid, handle, flips[i].name);
+
+      if (found && (!function || found == current))
+        function = found;
+    }
+
+    if (!function) {
+      hen_log(WARN, "[VRR] %s: %s was not found", game.tid.c_str(),
+              flips[i].name);
+      continue;
+    }
+
+    for (uintptr_t slot : slots[0])
+      writes.emplace_back(slot, code + (uint64_t)(flips[i].entry - vrr_stub));
+  }
+
+  if (writes.empty() ||
+      pt_copyin(pid, &data.functions[kVrrOpenCalls],
+                code + kHfrPage + offsetof(vrr_data, functions) +
+                    kVrrOpenCalls * sizeof(uint64_t),
+                kVrrFlipCalls * sizeof(uint64_t)))
+    return 0;
+
+  size_t moved = 0;
+
+  for (const auto &[slot, hook] : writes)
+    moved += write_slot(pid, slot, hook, true);
+
+  return moved;
+}
+
+bool enable_vrr(const process_info &game) {
+  const pid_t pid = game.process_id;
+  const char *tid = game.tid.c_str();
+  const bool immediate = config_integer("video.vrr") > 1;
+  const char *const names[kVrrOpenCalls] = {
+      "sceVideoOutOpen",
+      "sceVideoOutRegisterBuffers",
+      "sceVideoOutIsOutputSupported",
+      "sceVideoOutConfigureOutput",
+      "sceVideoOutVrrUnpegFromFixedRate",
+      "sceVideoOutVrrPegToFixedRate"};
+  uint32_t videoout = 0;
+  vrr_data data{};
+
+  if (kernel_dynlib_handle(pid, "libSceVideoOut.sprx", &videoout)) {
+    hen_log(WARN, "[VRR] %s has no libSceVideoOut.sprx loaded at its entry",
+            tid);
+    return false;
+  }
+
+  for (int i = 0; i < kVrrOpenCalls; ++i) {
+    data.functions[i] = kernel_dynlib_dlsym(pid, videoout, names[i]);
+
+    if (!data.functions[i]) {
+      hen_log(WARN, "[VRR] %s: %s was not found", tid, names[i]);
+      notify("This firmware has no VRR for %s", tid);
+      return false;
+    }
+  }
+
+  std::vector<uintptr_t> slots[2];
+
+  import_slots(pid, videoout, {names[0], names[1]}, slots);
+
+  if (slots[0].empty() && slots[1].empty()) {
+    hen_log(WARN, "[VRR] %s: no imports of the display calls were found", tid);
+    return false;
+  }
+
+  std::vector<uint8_t> page(2 * kHfrPage, 0);
+
+  memcpy(page.data(), vrr_stub, (size_t)(vrr_stub_end - vrr_stub));
+  memcpy(page.data() + kHfrPage, &data, sizeof(data));
+
+  const uintptr_t code = map_pages(pid, page);
+
+  if (!code) {
+    hen_log(ERROR, "[VRR] %s: could not write the hook", tid);
+    return false;
+  }
+
+  const uint64_t hooks[2] = {code,
+                             code + (uint64_t)(vrr_stub_regbuf - vrr_stub)};
+  int moved = 0, failed = 0;
+
+  for (int i = 0; i < 2; ++i)
+    for (uintptr_t slot : slots[i])
+      write_slot(pid, slot, hooks[i], true) ? ++moved : ++failed;
+
+  if (!moved) {
+    hen_log(ERROR, "[VRR] %s: could not hook the display calls", tid);
+    return false;
+  }
+
+  const size_t flips = immediate ? hook_flips(game, code, data) : 0;
+
+  hen_log(INFO, "[VRR] %s: hooked %d display import(s), %d failed, %zu flip "
+                "import(s)",
+          tid, moved, failed, flips);
+
+  if (immediate && !flips)
+    hen_log(WARN, "[VRR] %s: no flip call could be hooked", tid);
+
+  pthread_t thread;
+  vrr_watch *watch =
+      new vrr_watch{pid, code + kHfrPage, game.tid, immediate};
+
+  if (const int rc = pthread_create(&thread, nullptr, watch_vrr, watch)) {
+    hen_log(WARN, "[VRR] %s: no thread to report the result: %s", tid,
+            sce_error(rc).c_str());
+    delete watch;
+  } else
+    pthread_detach(thread);
+
+  return true;
+}
+
+} // namespace
+
 void enable_120hz(const process_info &game, uintptr_t code, uintptr_t address) {
   const pid_t pid = game.process_id;
   uint32_t videoout = 0;
 
   if (!wants_120hz(game.tid))
+    return;
+
+  if (!code && wants_vrr(game.tid) &&
+      (enable_vrr(game) || !config_enabled("video.120hz")))
     return;
 
   if (kernel_dynlib_handle(pid, "libSceVideoOut.sprx", &videoout)) {

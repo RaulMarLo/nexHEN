@@ -101,6 +101,7 @@ Every release of nexHEN, newest first. Each version is split into changes for bo
 
 #### Toolbox
 
+- New **VRR for PS4 Games** list under Configuration > System (`video.vrr`): **Off**, **On** or **On, Immediate Flips**. It asks for 120Hz when a PS4 game starts and then releases the display from its fixed rate, which marking the game as VRR capable does not do by itself. It is off by default, and VRR must also be on in the console's settings.
 - New **GPU Boost for PS4 Games** and **CPU Boost for PS4 Games** under Configuration > System (`clocks.gpu_boost`, `clocks.cpu_boost`). They ask the console for faster clocks while a PS4 game runs, and are off by default. The clock requests come from [NEO Enabler](https://github.com/gasb07/NeoEnabler) by gasb07. Do not use its own boost at the same time.
 - New **Manual Primary DNS** switch under Configuration > System. It switches the console's own DNS setting between the address saved in Settings > Network and automatic. **DNS Auto/Manual** in the quick menu does the same.
 - The toolbox entry on the home screen and in the quick menu is named "." and has no visible icon.

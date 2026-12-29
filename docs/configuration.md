@@ -170,6 +170,7 @@ Whole numbers from 0 to 255; `background.a` is the background opacity from 0 to 
 | `datetime.source` | Update Source: `0` Google, `1` Fake Date, `2` NTP Pool, `3` Cloudflare, `4` Alibaba | `0` |
 | `datetime.auto` | Update Automatically, at every load and after rest mode: `0` Off, `1` On | `0` |
 | `video.120hz` | 120Hz for Games, PS5 only: covers PS4 and PS5 games | `false` |
+| `video.vrr` | VRR for PS4 Games, PS5 only: `0` Off, `1` On, `2` On, Immediate Flips | `0` |
 | `memory.ps4_games` | Extra Memory for PS4 Games, PS5 only: gives a PS4 game all the extra direct memory the kernel allows, and more flexible memory, when it starts | `false` |
 | `clocks.gpu_boost` | GPU Boost for PS4 Games, PS5 only: `0` Off, `1` 1900 MHz, `2` 2000 MHz, `3` 2100 MHz, `4` 2200 MHz, `5` 2250 MHz, `6` 2300 MHz, `7` 2350 MHz. `5` to `7` need a PS5 Pro; other PS5s get 2200 MHz | `0` |
 | `clocks.cpu_boost` | CPU Boost for PS4 Games, PS5 only: keeps all eight cores at their fastest state while a PS4 game runs | `false` |

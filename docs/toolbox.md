@@ -109,6 +109,7 @@ A switch for each service in the [service list](features.md#services); each one 
 | Close Disc Player on Load | Closes the disc player once nexHEN has loaded from it |
 | Eject Disc on Load | Ejects the disc nexHEN was loaded from |
 | 120Hz for Games | PS5 only: asks the display for 120Hz when a PS4 or PS5 game starts, so turn it on before opening the game. A notification says when it is on, once if the display does not support it, and at every start of a game that cannot run at it |
+| VRR for PS4 Games | PS5 only: asks for 120Hz when a PS4 game starts and then lets the display follow the game's frame rate, so turn it on before opening the game. **VRR** must also be on in the console's Settings > Screen and Video > Video Output. **On, Immediate Flips** also shows each frame as soon as it is ready instead of at the next refresh; try it if the game runs near 48 FPS or unevenly with **On**. It can tear when frames come less than 8.3 ms apart, or when the display does not follow. Needs firmware 5.02 or later |
 | Extra Memory for PS4 Games | PS5 only: when on, gives a PS4 game all the extra memory the kernel allows when it starts (about 5.2 GB on 4.03, 256 MB of it as flexible memory); off by default |
 | GPU Boost for PS4 Games | PS5 only: asks for a GPU clock of 1900 to 2350 MHz while a PS4 game runs. Above 2200 MHz needs a PS5 Pro. It is a request: the console still lowers the clock to stay inside its power and heat limits |
 | CPU Boost for PS4 Games | PS5 only: keeps all CPU cores at their fastest state while a PS4 game runs |

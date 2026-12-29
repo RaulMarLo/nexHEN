@@ -131,6 +131,7 @@ Turn each one on or off in **Configuration > Services**; defaults are in [config
 - USB and external drives inside apps and games.
 - Close the disc player or eject the disc nexHEN was loaded from.
 - **PS5**: 120Hz output for PS4 and PS5 games, on any firmware.
+- **PS5**: VRR for PS4 Games, which lets the display follow a PS4 game's frame rate.
 - **PS5**: Extra Memory for PS4 Games, which gives a PS4 game more direct and flexible memory when it starts.
 - **PS5**: GPU and CPU Boost for PS4 Games, which ask for faster clocks while a PS4 game runs.
 - **PS5**: Manual Primary DNS, which switches between your saved DNS address and automatic.
