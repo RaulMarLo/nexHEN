@@ -101,6 +101,17 @@ along with this program; see the file COPYING. If not, see
       <toggle_switch id="id_config_disc_eject" title="Eject Disc on Load" detail="Ejects the disc {NAME} was loaded from" icon="eject"/>
       <toggle_switch id="id_config_video_120hz" title="120Hz for Games" detail="Asks the display for 120Hz when a PS4 or PS5 game starts" icon="overlay" console="ps5"/>
       <toggle_switch id="id_config_memory_ps4_games" title="Extra Memory for PS4 Games" detail="Gives PS4 games all the memory the console allows when they start" icon="system" console="ps5"/>
+      <list id="id_config_clocks_gpu_boost" title="GPU Boost for PS4 Games" detail="Asks for a faster GPU while a PS4 game runs" icon="system" console="ps5">
+        <list_item id="id_config_clocks_gpu_boost_off" title="Off"/>
+        <list_item id="id_config_clocks_gpu_boost_1900" title="1900 MHz"/>
+        <list_item id="id_config_clocks_gpu_boost_2000" title="2000 MHz"/>
+        <list_item id="id_config_clocks_gpu_boost_2100" title="2100 MHz"/>
+        <list_item id="id_config_clocks_gpu_boost_2200" title="2200 MHz"/>
+        <list_item id="id_config_clocks_gpu_boost_2250" title="2250 MHz (PS5 Pro)"/>
+        <list_item id="id_config_clocks_gpu_boost_2300" title="2300 MHz (PS5 Pro)"/>
+        <list_item id="id_config_clocks_gpu_boost_2350" title="2350 MHz (PS5 Pro)"/>
+      </list>
+      <toggle_switch id="id_config_clocks_cpu_boost" title="CPU Boost for PS4 Games" detail="Keeps all CPU cores at their fastest state while a PS4 game runs" icon="system" console="ps5"/>
       <toggle_switch id="id_config_power_skip_rest" title="Turn Off Instead of Rest Mode" detail="Turns the console off whenever it would go into rest mode" icon="system"/>
       <button id="id_remote_play" title="Remote Play" detail="Pair a phone, PC or handheld with this console" icon="remote_play"/>
       <list id="id_config_debug_menu" title="Debug Menu" detail="How much of the console's own debug menu is offered">

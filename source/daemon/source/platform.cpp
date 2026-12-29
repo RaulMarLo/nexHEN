@@ -137,11 +137,13 @@ void restart_now(bool daemon) {
     return;
   }
 
+  pause_clock_boost();
   touch_file(DAEMON_RESTART_MARKER);
 
   if (!run_payload(NAME " Daemon", 0, ASSETS_DIR "daemon.elf")) {
     hen_log(ERROR, "[Daemon] The replacement daemon would not start");
     remove(DAEMON_RESTART_MARKER);
+    resume_clock_boost();
     return;
   }
 
@@ -168,6 +170,7 @@ void unload_now() {
 #endif
 
 #ifdef __PROSPERO__
+  pause_clock_boost();
   kill_process("SceShellUI");
 
   _exit(0);

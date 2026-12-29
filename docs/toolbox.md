@@ -110,6 +110,8 @@ A switch for each service in the [service list](features.md#services); each one 
 | Eject Disc on Load | Ejects the disc nexHEN was loaded from |
 | 120Hz for Games | PS5 only: asks the display for 120Hz when a PS4 or PS5 game starts, so turn it on before opening the game. A notification says when it is on, once if the display does not support it, and at every start of a game that cannot run at it |
 | Extra Memory for PS4 Games | PS5 only: when on, gives a PS4 game all the extra memory the kernel allows when it starts (about 5.2 GB on 4.03, 256 MB of it as flexible memory); off by default |
+| GPU Boost for PS4 Games | PS5 only: asks for a GPU clock of 1900 to 2350 MHz while a PS4 game runs. Above 2200 MHz needs a PS5 Pro. It is a request: the console still lowers the clock to stay inside its power and heat limits |
+| CPU Boost for PS4 Games | PS5 only: keeps all CPU cores at their fastest state while a PS4 game runs |
 | Turn Off Instead of Rest Mode | The console turns off whenever it would go into rest mode, from the power menu or the rest timer. Off by default |
 | Remote Play | Pair a phone, PC or handheld with the console |
 | Debug Menu | Off, Mini Menu or Full Menu of the console's own debug menu |

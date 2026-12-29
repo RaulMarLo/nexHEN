@@ -963,6 +963,7 @@ int main() {
   spawn_thread(app_thread);
   spawn_thread(headset_thread);
   spawn_thread(game_memory_thread);
+  spawn_thread(clock_boost_thread);
 
   sleep(5);
 

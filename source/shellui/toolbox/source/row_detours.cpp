@@ -548,6 +548,8 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
     ipc_send(SET_SETTING, {"video.120hz"});
   } else if (id == "id_config_memory_ps4_games") {
     ipc_send(SET_SETTING, {"memory.ps4_games"});
+  } else if (id == "id_config_clocks_cpu_boost") {
+    ipc_send(SET_SETTING, {"clocks.cpu_boost"});
   } else if (id == "id_config_power_skip_rest") {
     ipc_send(SET_SETTING, {"power.skip_rest"});
   } else if (id == "id_config_debug_log_regmgr") {
@@ -735,6 +737,8 @@ int on_pre_create_detour(MonoObject *Instance, MonoObject *element) {
     enabled = config_enabled("video.120hz");
   else if (id == "id_config_memory_ps4_games")
     enabled = config_enabled("memory.ps4_games");
+  else if (id == "id_config_clocks_cpu_boost")
+    enabled = config_enabled("clocks.cpu_boost");
   else if (id == "id_config_power_skip_rest")
     enabled = config_enabled("power.skip_rest");
   else if (id == "id_config_debug_log_regmgr")
@@ -821,6 +825,7 @@ int on_pre_create_detour(MonoObject *Instance, MonoObject *element) {
        id.starts_with("id_config_disc_") ||
        id.starts_with("id_config_video_") ||
        id.starts_with("id_config_memory_") ||
+       id.starts_with("id_config_clocks_") ||
        id.starts_with("id_config_debug_") ||
        id.starts_with("id_config_shortcuts_") ||
        id.starts_with("id_config_home_screen_"))) {

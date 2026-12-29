@@ -63,9 +63,14 @@ along with this program; see the file COPYING. If not, see
 #define SHELLUI_NUMBER_DEBUG_WARNED 7u
 #define SHELLUI_NUMBER_CHEAT_SOURCE 8u
 #define SHELLUI_NUMBER_PATCH_SOURCE 9u
+#ifdef __PROSPERO__
+#define SHELLUI_NUMBER_COUNT 11u
+#else
 #define SHELLUI_NUMBER_COUNT 10u
+#endif
 #define SHELLUI_CHEAT_SOURCES 4u
 #define SHELLUI_PATCH_SOURCES 3u
+#define SHELLUI_GPU_BOOST_CHOICES 8u
 
 #define SHELLUI_ROW_CHEATS "id_dl_cheats"
 #define SHELLUI_ROW_ALL_CHEATS "id_dl_all_cheats"
@@ -236,6 +241,10 @@ inline constexpr ShellUINumber shellui_numbers[] = {
     {"debug.warned", "", 1},
     {"cheats.source", "id_config_cheats_source", SHELLUI_CHEAT_SOURCES - 1},
     {"patches.source", "id_config_patches_source", SHELLUI_PATCH_SOURCES - 1},
+#ifdef __PROSPERO__
+    {"clocks.gpu_boost", "id_config_clocks_gpu_boost",
+     SHELLUI_GPU_BOOST_CHOICES - 1},
+#endif
 };
 
 static_assert(sizeof(shellui_numbers) / sizeof(shellui_numbers[0]) ==

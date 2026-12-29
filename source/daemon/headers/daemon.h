@@ -260,5 +260,8 @@ void run_pending_autoload();
 void *headset_thread(void *);
 #ifdef __PROSPERO__
 void *game_memory_thread(void *);
+void *clock_boost_thread(void *);
+void pause_clock_boost();
+void resume_clock_boost();
 void wait_game_flexible(pid_t pid);
 #endif

@@ -101,6 +101,7 @@ Every release of nexHEN, newest first. Each version is split into changes for bo
 
 #### Toolbox
 
+- New **GPU Boost for PS4 Games** and **CPU Boost for PS4 Games** under Configuration > System (`clocks.gpu_boost`, `clocks.cpu_boost`). They ask the console for faster clocks while a PS4 game runs, and are off by default. The clock requests come from [NEO Enabler](https://github.com/gasb07/NeoEnabler) by gasb07. Do not use its own boost at the same time.
 - **120Hz for PS4 Games** is now **120Hz for Games** and covers PS5 games too, including games run from a mounted folder. Turn it on before starting the game.
 - **Patch Source**, inside the **Patches** page, has [NEO Enabler](https://github.com/gasb07/NeoEnabler) as a third choice. It has patches by gasb07 that run PS4 games above 1080p. Choose it, use **Download Patches**, and turn on the patch for your game; nexHEN then starts that game in PS4 Pro mode by itself. Games without such a patch are left alone, and Cheat Source is unchanged. This replaces the 4.03-only way of allowing output above 1080p, which showed a broken picture in some games. ([#140](https://github.com/ItsJokerZz/nexHEN/issues/140))
 
