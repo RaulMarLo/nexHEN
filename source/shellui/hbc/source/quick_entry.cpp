@@ -79,7 +79,8 @@ constexpr size_t kQeSmallCallArea = 8;
 constexpr size_t kQeEnvSlots = 3;
 constexpr size_t kQeFrameMax = 127;
 
-constexpr std::string_view kQeTitle = HOMEUI_NAV_TITLE;
+constexpr std::string_view kQeTitle = HOMEUI_NAV_MENU_TITLE;
+constexpr std::string_view kQeLabel = HOMEUI_NAV_TITLE;
 constexpr std::string_view kQeControlId = QUICK_MENU_ID;
 
 struct QeItem {
@@ -920,24 +921,6 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
     texts.push_back(entry);
   };
 
-  want(kQeTitle);
-  want(kNavIconUri);
-  want(kQeControlId);
-
-  for (const QeItem &item : kQeItems) {
-    want(item.label);
-    want(item.link);
-    want(item.icon);
-  }
-
-  if (!encoded)
-    return qe_skip("a label cannot be stored as UTF-16");
-
-  std::sort(texts.begin(), texts.end(), [](const QeText &a, const QeText &b) {
-    return a.bytes.size() != b.bytes.size() ? a.bytes.size() > b.bytes.size()
-                                            : a.text < b.text;
-  });
-
   std::vector<QeDonor> donors;
 
   for (std::string_view name : kQeDonors) {
@@ -959,8 +942,58 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
               return a.id > b.id;
             });
 
-  if (donors.size() < texts.size())
-    return qe_skip("too few spare strings");
+  uint32_t label_id = 0, empty_id = 0;
+  bool label_known =
+      hermes_find_string(img, kQeLabel, &label_id) && label_id <= 0xFFFF;
+  bool empty_known = hermes_empty_string(img, &empty_id) && empty_id <= 0xFFFF;
+  std::string_view first_icon = kQeItems[0].icon;
+
+  // The hidden icon and the short label need two strings more than the stock
+  // layout, so give up the first row's own icon, then the label, before the
+  // whole entry.
+  for (int attempt = 0;; ++attempt) {
+    if (attempt == 1)
+      first_icon = kQeItems[std::size(kQeItems) - 1].icon;
+
+    if (attempt == 2 && !label_known && empty_known) {
+      label_id = empty_id;
+      label_known = true;
+    }
+
+    texts.clear();
+
+    want(kQeTitle);
+    want(kNavHiddenUri);
+    want(kQeControlId);
+
+    if (!label_known)
+      want(kQeLabel);
+
+    for (const QeItem &item : kQeItems) {
+      want(item.label);
+      want(item.link);
+      want(&item == kQeItems ? first_icon : item.icon);
+    }
+
+    if (!encoded)
+      return qe_skip("a label cannot be stored as UTF-16");
+
+    std::sort(texts.begin(), texts.end(), [](const QeText &a, const QeText &b) {
+      return a.bytes.size() != b.bytes.size() ? a.bytes.size() > b.bytes.size()
+                                              : a.text < b.text;
+    });
+
+    bool fits = donors.size() >= texts.size();
+
+    for (size_t i = 0; fits && i < texts.size(); ++i)
+      fits = donors[i].length >= texts[i].bytes.size();
+
+    if (fits)
+      break;
+
+    if (attempt == 2)
+      return qe_skip("too few spare strings");
+  }
 
   std::vector<QeEdit> edits;
 
@@ -994,6 +1027,9 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
 
     return (uint32_t)0;
   };
+
+  if (!label_known)
+    label_id = id_of(kQeLabel);
 
   if (bar_code.empty() || bar_code[0].op != kOpCreateEnvironment ||
       qe_has_op(bar_code, kOpSwitchImm))
@@ -1071,7 +1107,7 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
 
     qe_op(builder, {kOpNewObject, r_aux});
 
-    qe_load(builder, r_tmp, id_of(item.icon));
+    qe_load(builder, r_tmp, id_of(i ? item.icon : first_icon));
     qe_put(builder, r_aux, r_tmp, uri_prop);
     qe_put(builder, r_object, r_aux, left_prop);
 
@@ -1087,11 +1123,12 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
   qe_op(builder, {kOpCall4, r_props, r_bind, r_jsx, r_null, r_list, r_props});
 
   qe_op(builder, {kOpNewObject, r_object});
+  qe_load(builder, r_tmp, label_id);
   qe_put(builder, r_object, r_tmp, label_prop);
 
   qe_op(builder, {kOpNewObject, r_aux});
 
-  qe_load(builder, r_tmp, id_of(kNavIconUri));
+  qe_load(builder, r_tmp, id_of(kNavHiddenUri));
   qe_put(builder, r_aux, r_tmp, uri_prop);
   qe_put(builder, r_object, r_aux, icon_prop);
 

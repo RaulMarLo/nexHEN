@@ -127,6 +127,8 @@ static inline void hen_tmp_prepare() {
 #define HOMEUI_NAV_ICON_DIR "/system_ex/vsh_asset/"
 #define HOMEUI_NAV_ICON_FILE NAME "ic.png"
 #define HOMEUI_NAV_ICON HOMEUI_NAV_ICON_DIR HOMEUI_NAV_ICON_FILE
+#define HOMEUI_NAV_HIDDEN_FILE NAME "bl.png"
+#define HOMEUI_NAV_HIDDEN HOMEUI_NAV_ICON_DIR HOMEUI_NAV_HIDDEN_FILE
 #define HOMEUI_NAV_ITEM_ICON_1 "h1.png"
 #define HOMEUI_NAV_ITEM_ICON_2 "h2.png"
 #define HOMEUI_NAV_ITEM_ICON_3 "h3.png"

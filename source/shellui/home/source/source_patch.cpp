@@ -66,7 +66,7 @@ constexpr SourceStrategy kLegacy4xSource = {
     "fileName:_,lineNumber:80}})}));t.ApplicationErrorEventTrigger=h;",
     "var h=(0,u().memo)((function(){var "
     "e=(0,f.useInteractivePress)({link:\"" HOMEUI_NAV_URI "\"});return "
-    "u().default.createElement(d.default,{iconId:{uri:\"" HOMEUI_NAV_ICON
+    "u().default.createElement(d.default,{iconId:{uri:\"" HOMEUI_NAV_HIDDEN
     "\"},onPress:e,title:\"" HOMEUI_NAV_TITLE
     "\",__source:{fileName:_,lineNumber:80}})}));"
     "t.ApplicationErrorEventTrigger=h;",
@@ -88,7 +88,7 @@ constexpr SourceStrategy kLegacy5x7xSource = {
     "t.ApplicationErrorEventTrigger=b;",
     "var b=(0,u().memo)((function(){var "
     "e=(0,c.useInteractivePress)({link:\"" HOMEUI_NAV_URI "\"});return "
-    "u().default.createElement(p.default,{iconId:{uri:\"" HOMEUI_NAV_ICON
+    "u().default.createElement(p.default,{iconId:{uri:\"" HOMEUI_NAV_HIDDEN
     "\"},onPress:e,title:\"" HOMEUI_NAV_TITLE
     "\",__source:{fileName:v,lineNumber:80,"
     "columnNumber:10}})}));t.ApplicationErrorEventTrigger=b;",
@@ -109,7 +109,7 @@ constexpr SourceStrategy kPlainJsSource = {
     "t.ApplicationErrorEventTrigger=b;",
     "var b=(0,a.memo)((function(){var "
     "e=(0,d.useInteractivePress)({link:\"" HOMEUI_NAV_URI
-    "\"});return(0,f.jsx)(m.default,{iconId:{uri:\"" HOMEUI_NAV_ICON
+    "\"});return(0,f.jsx)(m.default,{iconId:{uri:\"" HOMEUI_NAV_HIDDEN
     "\"},onPress:e,title:\"" HOMEUI_NAV_TITLE
     "\"})}));t.ApplicationErrorEventTrigger=b;",
 };
@@ -571,7 +571,8 @@ bool build_toolbox_host(SourceModule *host, int barrel, int linking) {
       "," + host->exports + "." QUICK_MENU_ID "=function(){var R=" + react +
       "().default,k=" + require + "(" + std::to_string(barrel) +
       "),d=\"" HOMEUI_NAV_ICON_DIR "\";return R.createElement(" + control +
-      ".default,{label:\"" NAME_SYM "\",icon:{uri:d+\"" HOMEUI_NAV_ICON_FILE
+      ".default,{label:\"" HOMEUI_NAV_TITLE
+      "\",icon:{uri:d+\"" HOMEUI_NAV_HIDDEN_FILE
       "\"},menuWidth:652,getMenu:m=>R.createElement(R.Fragment,null,"
       "R.createElement(k.FunctionControlHeader,{title:\"" NAME_SYM "\"}),"
       "[[\"1\",\"Toolbox\",\"" HOMEUI_NAV_ICON_FILE "\"],"
@@ -650,7 +651,7 @@ bool build_toolbox_table(SourceModule *table, int host) {
     return false;
 
   text.insert(at + 2, "{registryId:-1,id:\"" QUICK_MENU_ID
-                      "\",label:\"" HOMEUI_NAV_TITLE
+                      "\",label:\"" HOMEUI_NAV_MENU_TITLE
                       "\",iconId:\"settings\",isDefault:!0,isRequired:!0},");
 
   constexpr std::string_view kRequired = ".requiredControlIds=";

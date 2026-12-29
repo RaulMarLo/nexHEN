@@ -235,13 +235,13 @@ bool patch_hbc_homeui_derived(const BufferView &hbc, size_t file_length) {
 
   if (!hermes_string(img, link_uri, &link_at, &link_len) ||
       !hermes_string(img, icon_uri, &icon_at, &icon_len) ||
-      link_len != kNavLinkUri.size() || icon_len != kNavIconUri.size()) {
+      link_len != kNavLinkUri.size() || icon_len != kNavHiddenUri.size()) {
     hen_log(WARN,
             "[HomeUI] Hermes string slots are %lu/%lu bytes, need %lu/%lu, "
             "leaving it stock",
             (unsigned long)link_len, (unsigned long)icon_len,
             (unsigned long)kNavLinkUri.size(),
-            (unsigned long)kNavIconUri.size());
+            (unsigned long)kNavHiddenUri.size());
     return false;
   }
 
@@ -375,8 +375,8 @@ bool patch_hbc_homeui_derived(const BufferView &hbc, size_t file_length) {
   BytePatch patches[] = {
       {"icon order", order, stock_order, new_order, kIconOrderSize},
       {"icon value", icon_value, stock_icon, new_icon, kObjectTableValueSize},
-      {"icon path", icon_at, bytes_of(kStockNavIconUri), bytes_of(kNavIconUri),
-       kNavIconUri.size()},
+      {"icon path", icon_at, bytes_of(kStockNavIconUri),
+       bytes_of(kNavHiddenUri), kNavHiddenUri.size()},
       {"link", link_at, bytes_of(kStockNavLinkUri), bytes_of(kNavLinkUri),
        kNavLinkUri.size()},
       {"title value", title_value, stock_title, new_title,

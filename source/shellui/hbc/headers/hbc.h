@@ -43,11 +43,14 @@ inline constexpr std::string_view kNavLinkUri = HOMEUI_NAV_URI;
 inline constexpr std::string_view kStockNavIconUri =
     "homeui ApplicationErrorEvent test";
 inline constexpr std::string_view kNavIconUri = HOMEUI_NAV_ICON;
+inline constexpr std::string_view kNavHiddenUri = HOMEUI_NAV_HIDDEN;
 
 static_assert(kNavLinkUri.size() == kStockNavLinkUri.size(),
               "HOMEUI_NAV_URI must be 16 bytes");
 static_assert(kNavIconUri.size() == kStockNavIconUri.size(),
               "HOMEUI_NAV_ICON must be 33 bytes");
+static_assert(kNavHiddenUri.size() == kStockNavIconUri.size(),
+              "HOMEUI_NAV_HIDDEN must be 33 bytes");
 
 struct BufferView {
   unsigned char *data;

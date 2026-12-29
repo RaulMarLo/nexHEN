@@ -72,6 +72,10 @@ void restore_version_string();
 void run_disc_pass();
 void run_clock_pass();
 void show_remote_play(MonoObject *scene, MonoObject *element = nullptr);
+#ifdef __PROSPERO__
+bool manual_dns_enabled();
+bool set_manual_dns(bool manual);
+#endif
 bool debug_row_needs_notice(MonoObject *element);
 bool debug_settings_pressed(MonoObject *scene);
 bool debug_notice_accepted();

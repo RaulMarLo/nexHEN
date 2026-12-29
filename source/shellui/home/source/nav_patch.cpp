@@ -95,17 +95,60 @@ std::string homeui_nav_page(const std::string &uri) {
   return page == "1" ? "" : page;
 }
 
-bool is_homeui_nav_icon(MonoObject *source) {
+std::string nav_icon_text(MonoObject *source) {
   if (!source)
-    return false;
+    return "";
 
   MonoObject *exception = nullptr;
   MonoString *text = mono_object_to_string(source, &exception);
 
   if (exception || !text)
-    return false;
+    return "";
 
-  return Mono_to_String(text).find(HOMEUI_NAV_ICON) != std::string::npos;
+  std::string found = Mono_to_String(text);
+
+  return found.find(HOMEUI_NAV_ICON) != std::string::npos ||
+                 found.find(HOMEUI_NAV_HIDDEN) != std::string::npos
+             ? found
+             : "";
+}
+
+MonoObject *shown_nav_icon(MonoObject *source, std::string text) {
+  static std::atomic<bool> warned{false};
+  size_t at = text.find(HOMEUI_NAV_HIDDEN);
+
+  if (at == std::string::npos)
+    return source;
+
+  MonoImage *image = nullptr;
+
+  if (text.starts_with("{"))
+    image = get_dll_image("Newtonsoft.Json.PlayStation.dll");
+
+  MonoClass *token =
+      image ? mono_class_from_name(image, "Newtonsoft.Json.Linq", "JToken")
+            : nullptr;
+  MonoMethod *parse = token ? find_method(token, "Parse", 1) : nullptr;
+  MonoObject *shown = nullptr;
+
+  if (parse) {
+    text.replace(at, strlen(HOMEUI_NAV_HIDDEN), HOMEUI_NAV_ICON);
+
+    MonoRoot json((MonoObject *)mono_string_new(Root_Domain, text.c_str()));
+    void *args[] = {json.get()};
+
+    if (json.get())
+      shown = invoke_managed(parse, nullptr, args);
+  }
+
+  if (shown && mono_object_get_class(shown) == mono_object_get_class(source))
+    return shown;
+
+  if (!warned.exchange(true))
+    hen_log(WARN, "[HomeUI] The toolbox icon could not be swapped in, it stays "
+                  "hidden when selected too");
+
+  return source;
 }
 
 bool resolve_app_reload(MonoImage *react_common) {

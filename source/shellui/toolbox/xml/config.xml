@@ -112,6 +112,7 @@ along with this program; see the file COPYING. If not, see
         <list_item id="id_config_clocks_gpu_boost_2350" title="2350 MHz (PS5 Pro)"/>
       </list>
       <toggle_switch id="id_config_clocks_cpu_boost" title="CPU Boost for PS4 Games" detail="Keeps all CPU cores at their fastest state while a PS4 game runs" icon="system" console="ps5"/>
+      <toggle_switch id="id_config_dns_manual" title="Manual Primary DNS" detail="On: the address saved in Settings > Network. Off: automatic" icon="system" console="ps5"/>
       <toggle_switch id="id_config_power_skip_rest" title="Turn Off Instead of Rest Mode" detail="Turns the console off whenever it would go into rest mode" icon="system"/>
       <button id="id_remote_play" title="Remote Play" detail="Pair a phone, PC or handheld with this console" icon="remote_play"/>
       <list id="id_config_debug_menu" title="Debug Menu" detail="How much of the console's own debug menu is offered">

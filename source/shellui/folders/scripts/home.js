@@ -62,7 +62,7 @@ along with this program; see the file COPYING. If not, see
     alignItems: "center"
   };
   var LABEL_SIZE = 24;
-  var HEN_ICON = "/system_ex/vsh_asset/nexHENic.png";
+  var HEN_ICON = "/system_ex/vsh_asset/nexHENbl.png";
 
   function log(text) {
     if (NX)

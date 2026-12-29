@@ -246,15 +246,22 @@ void set_icon_source_detour(MonoObject *Instance, MonoObject *source) {
   if (SetIconSource_orig)
     SetIconSource_orig(Instance, source);
 
-  if (!Instance || !SetInvertedIconSource || !is_homeui_nav_icon(source))
+  if (!Instance || !SetInvertedIconSource)
     return;
+
+  std::string text = nav_icon_text(source);
+
+  if (text.empty())
+    return;
+
+  MonoRoot shown(shown_nav_icon(source, text));
 
   static std::atomic<bool> mirroring{false};
 
   if (mirroring.exchange(true))
     return;
 
-  SetInvertedIconSource(Instance, source);
+  SetInvertedIconSource(Instance, shown.get());
   mirroring = false;
 }
 
