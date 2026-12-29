@@ -101,6 +101,8 @@ constexpr QeItem kQeItems[] = {
      HOMEUI_NAV_ICON_DIR HOMEUI_NAV_ITEM_ICON_4},
     {"Configuration", HOMEUI_NAV_URI_PREFIX "config",
      HOMEUI_NAV_ICON_DIR HOMEUI_NAV_ITEM_ICON_5},
+    {"DNS Auto/Manual", HOMEUI_NAV_URI_PREFIX HOMEUI_NAV_DNS_PAGE,
+     HOMEUI_NAV_ICON_DIR HOMEUI_NAV_ITEM_ICON_5},
 };
 
 constexpr std::string_view kQeDonors[] = {
@@ -942,24 +944,19 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
               return a.id > b.id;
             });
 
-  uint32_t label_id = 0, empty_id = 0;
+  uint32_t label_id = 0;
   bool label_known =
       hermes_find_string(img, kQeLabel, &label_id) && label_id <= 0xFFFF;
-  bool empty_known = hermes_empty_string(img, &empty_id) && empty_id <= 0xFFFF;
-  std::string_view first_icon = kQeItems[0].icon;
+  size_t shared = 0;
 
-  // The hidden icon and the short label need two strings more than the stock
-  // layout, so give up the first row's own icon, then the label, before the
-  // whole entry.
-  for (int attempt = 0;; ++attempt) {
-    if (attempt == 1)
-      first_icon = kQeItems[std::size(kQeItems) - 1].icon;
+  auto icon_of = [&shared](size_t row) {
+    return kQeItems[row < shared ? std::size(kQeItems) - 1 : row].icon;
+  };
 
-    if (attempt == 2 && !label_known && empty_known) {
-      label_id = empty_id;
-      label_known = true;
-    }
-
+  // Every row's own icon costs a spare string. When a bundle has too few, let
+  // the rows share the last row's icon, from the first row down, before giving
+  // up the whole entry.
+  for (;; ++shared) {
     texts.clear();
 
     want(kQeTitle);
@@ -969,10 +966,10 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
     if (!label_known)
       want(kQeLabel);
 
-    for (const QeItem &item : kQeItems) {
-      want(item.label);
-      want(item.link);
-      want(&item == kQeItems ? first_icon : item.icon);
+    for (size_t row = 0; row < std::size(kQeItems); ++row) {
+      want(kQeItems[row].label);
+      want(kQeItems[row].link);
+      want(icon_of(row));
     }
 
     if (!encoded)
@@ -991,7 +988,7 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
     if (fits)
       break;
 
-    if (attempt == 2)
+    if (shared + 1 >= std::size(kQeItems))
       return qe_skip("too few spare strings");
   }
 
@@ -1107,7 +1104,7 @@ bool patch_hbc_quick_entry(const BufferView &hbc, size_t file_length) {
 
     qe_op(builder, {kOpNewObject, r_aux});
 
-    qe_load(builder, r_tmp, id_of(i ? item.icon : first_icon));
+    qe_load(builder, r_tmp, id_of(icon_of(i)));
     qe_put(builder, r_aux, r_tmp, uri_prop);
     qe_put(builder, r_object, r_aux, left_prop);
 

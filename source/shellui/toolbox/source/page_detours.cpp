@@ -780,6 +780,13 @@ static bool route_boot(MonoString *uri, int opt,
   if (uri && handle_rename_uri(Mono_to_String(uri)))
     return true;
 
+#ifdef __PROSPERO__
+  if (uri && homeui_nav_page(Mono_to_String(uri)) == HOMEUI_NAV_DNS_PAGE) {
+    set_manual_dns(!manual_dns_enabled());
+    return true;
+  }
+#endif
+
   switch (uri ? handle_folder_uri(Mono_to_String(uri)) : FolderUri::NotOurs) {
   case FolderUri::Done:
     return true;

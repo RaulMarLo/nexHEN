@@ -36,6 +36,8 @@ struct MonoObject;
 #define HOMEUI_NAV_TITLE "."
 #define HOMEUI_NAV_MENU_TITLE NAME_SYM " Toolbox"
 
+#define HOMEUI_NAV_DNS_PAGE "dns"
+
 #define QUICK_MENU_ID "nexhen"
 #define QUICK_MENU_SLOT_KEY "home_screen.quick_menu_slot"
 #define QUICK_MENU_SLOT_MARK "[nexHEN] quick menu slot "
@@ -45,8 +47,7 @@ bool patch_toolbox_shortcuts(unsigned char *buffer, int size);
 
 bool is_homeui_nav_uri(const std::string &uri);
 std::string homeui_nav_page(const std::string &uri);
-std::string nav_icon_text(MonoObject *source);
-MonoObject *shown_nav_icon(MonoObject *source, std::string text);
+bool is_homeui_nav_icon(MonoObject *source);
 
 bool resolve_app_reload(MonoImage *react_common);
 void queue_app_reload(const char *title_id);
